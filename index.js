@@ -7,16 +7,25 @@ const funcs = require('./routes/funcs');
 
 const app = express();
 
-// ✅ Fix CORS: Allow frontend origin dynamically or allow all (*)
 app.use(cors({
-  origin: "*", // Change to your frontend URL if necessary
-  methods: "GET,POST,PUT,DELETE,OPTIONS",
-  allowedHeaders: "Content-Type,Authorization",
-  credentials: true,
+  origin: "https://fan-neon.vercel.app",
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true
 }));
+
+// ✅ Always respond to OPTIONS
+app.options("*", cors({
+  origin: "https://fan-neon.vercel.app",
+  credentials: true
+}), (req, res) => {
+  res.sendStatus(200);
+});
+ 
 
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
+
 const connectDB = require('./db/connect');
 
 app.use('/speak/', auth);
@@ -28,7 +37,7 @@ const start = async () => {
   try {
     await connectDB(process.env.MONGO_URI);
     const PORT = process.env.PORT || 8000;
-    app.listen(PORT, () => { console.log('PORT: 8000') });
+    app.listen(PORT, () => { console.log(`PORT:${PORT}`) });
   } catch (error) {
     console.log(error);
   }
